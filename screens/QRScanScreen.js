@@ -43,6 +43,7 @@ export default function QRScannerScreen() {
 
     // Navigate to Ticket screen and pass ticketCode param
     setTimeout(() => {
+      setScanned(false);
       navigation.navigate("Ticket", { ticketCode: data });
     }, 500);
   };

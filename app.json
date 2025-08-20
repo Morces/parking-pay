@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "parking-pay",
-    "slug": "parking-pay",
+    "slug": "parking",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -25,12 +25,23 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "permissions": ["android.permission.CAMERA"],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
       "package": "com.morces_dev.parkingpay"
     },
     "web": {
       "favicon": "./assets/waterfront-logo.png"
     },
-    "plugins": ["expo-camera"]
+    "plugins": [
+      "expo-camera"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ef278ff6-8ed8-4de3-9d90-7aeed4412aa1"
+      }
+    },
+    "owner": "morces_dev"
   }
 }

@@ -17,6 +17,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { colors, commonStyles } from "../styles/commonStyles";
 import { Ionicons } from "@expo/vector-icons";
+import axios from "axios";
 
 export default function PaymentScreen() {
   const navigation = useNavigation();
@@ -26,19 +27,14 @@ export default function PaymentScreen() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const [CheckoutRequestID, setCheckoutRequestID] = useState("");
+
   const cardOpacity = useSharedValue(0);
   const cardTranslateY = useSharedValue(30);
   const inputOpacity = useSharedValue(0);
   const buttonOpacity = useSharedValue(0);
 
   useEffect(() => {
-    console.log(
-      "PaymentScreen mounted with amount:",
-      amount,
-      "ticket:",
-      ticketNumber
-    );
-
     // Animate elements
     cardOpacity.value = withTiming(1, { duration: 600 });
     cardTranslateY.value = withSpring(0, { damping: 12 });
@@ -96,23 +92,30 @@ export default function PaymentScreen() {
       return;
     }
 
-    console.log(
-      "Initiating payment for phone:",
-      phoneNumber,
-      "amount:",
-      amount
-    );
     setIsProcessing(true);
 
     try {
-      // Simulate STK push initiation
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await axios.post(
+        "https://waterfront.medicisecure.com/stkpush.php",
+        {
+          phone: phoneNumber,
+          amount: 1,
+          ticketno: ticketNumber,
+        }
+      );
 
-      navigation.navigate("PaymentStatus", {
-        amount,
-        ticketNumber,
-        phoneNumber: phoneNumber,
-      });
+      console.log("Payment response:", response);
+
+      setCheckoutRequestID(response.data.CheckoutRequestID);
+
+      if (response?.data?.status == 200) {
+        navigation.navigate("PaymentStatus", {
+          amount,
+          ticketNumber,
+          phoneNumber: phoneNumber,
+          CheckoutRequestID: CheckoutRequestID,
+        });
+      }
     } catch (error) {
       console.error("Payment initiation error:", error);
       Alert.alert("Error", "Failed to initiate payment. Please try again.");

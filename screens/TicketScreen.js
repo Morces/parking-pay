@@ -11,6 +11,7 @@ import Animated, {
 import { colors, commonStyles } from "../styles/commonStyles";
 import { Ionicons } from "@expo/vector-icons";
 import axios from "axios";
+import calculateDuration from "../utils/calculateDuration";
 
 export default function TicketScreen() {
   const route = useRoute();
@@ -18,6 +19,9 @@ export default function TicketScreen() {
   const { ticketCode } = route.params || {};
 
   const [ticketDetails, setTicketDetails] = useState(null);
+
+  const [duration, setDuration] = useState("");
+
   const [loading, setLoading] = useState(true);
 
   const cardOpacity = useSharedValue(0);
@@ -26,41 +30,26 @@ export default function TicketScreen() {
   const buttonScale = useSharedValue(0.9);
 
   useEffect(() => {
-    console.log("TicketScreen mounted with code:", ticketCode);
-    fetchTicketDetails(ticketCode);
+    fetchTicketDetails();
   }, [ticketCode]);
 
-  const fetchTicketDetails = async (ticketCode) => {
+  const fetchTicketDetails = async () => {
     try {
-      // Simulate API call
+      const response = await axios.get(
+        `https://waterfront.medicisecure.com/get-ticketdetails.php?ticketid=${ticketCode}`
+      );
 
-      console.log("Fetching ticket details for code:", ticketCode);
-
-      const config = {
-        method: "get",
-        maxBodyLength: Infinity,
-        url: `https://waterfront.medicisecure.com/get-ticketdetails.php?ticketid=${ticketCode}`,
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
-        },
-      };
-
-      const response = await axios.request(config);
       setTicketDetails(response.data);
       console.log("Ticket Data", response.data);
 
-      // Mock ticket details
-      const mockDetails = {
-        ticketNumber: ticketCode || "WF001234",
-        location: "Waterfront Mall",
-        entryTime: new Date(Date.now() - 2 * 60 * 60 * 1000).toLocaleString(),
-        duration: "2 hours 15 minutes",
-        amount: 150,
-        vehicleNumber: "KCA 123A",
-      };
+      if (response.data.entrytime) {
+        const duration = calculateDuration(
+          response?.data?.entrytime?.toString()
+        );
+        setDuration(duration);
+        console.log("Calculated Duration:", duration);
+      }
 
-      // setTicketDetails(mockDetails);
       setLoading(false);
 
       // Animate elements
@@ -89,8 +78,8 @@ export default function TicketScreen() {
   const handleProceedToPay = () => {
     console.log("Proceeding to payment");
     navigation.navigate("Payment", {
-      amount: ticketDetails?.amount?.toString() || "0",
-      ticketNumber: ticketDetails?.ticketNumber || "",
+      amount: ticketDetails?.totalamount?.toString() || "0",
+      ticketNumber: ticketCode || "",
     });
   };
 
@@ -141,39 +130,60 @@ export default function TicketScreen() {
         <Animated.View style={[styles.ticketCard, cardAnimatedStyle]}>
           <View style={styles.ticketHeader}>
             <Ionicons name="car-outline" size={32} color={colors.primary} />
-            <Text style={styles.ticketNumber}>
-              #{ticketDetails.ticketNumber}
-            </Text>
+            <Text style={styles.ticketNumber}>#{ticketCode}</Text>
           </View>
 
           <View style={styles.detailsContainer}>
-            <View style={styles.detailRow}>
+            {/* <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Location</Text>
               <Text style={styles.detailValue}>{ticketDetails.location}</Text>
-            </View>
+            </View> */}
 
-            <View style={styles.detailRow}>
+            {/* <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Vehicle Number</Text>
               <Text style={styles.detailValue}>
                 {ticketDetails.vehicleNumber}
               </Text>
-            </View>
+            </View> */}
 
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Entry Time</Text>
-              <Text style={styles.detailValue}>{ticketDetails.entryTime}</Text>
+              <Text style={styles.detailValue}>{ticketDetails.entrytime}</Text>
             </View>
 
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Duration</Text>
-              <Text style={styles.detailValue}>{ticketDetails.duration}</Text>
+              <Text style={styles.detailValue}>{duration}</Text>
+            </View>
+
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Payment Status</Text>
+              <Text style={styles.detailValue}>
+                {ticketDetails?.paidstatus === "0" ? "Unpaid" : "Paid"}
+              </Text>
+            </View>
+
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Parking Fees</Text>
+              <Text
+                style={styles.detailValue}
+              >{`KES ${ticketDetails.amount}`}</Text>
+            </View>
+
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Convenience Fee</Text>
+              <Text
+                style={styles.detailValue}
+              >{`KES ${ticketDetails.conviniencefee}`}</Text>
             </View>
 
             <View style={styles.separator} />
 
             <View style={styles.amountRow}>
               <Text style={styles.amountLabel}>Total Amount</Text>
-              <Text style={styles.amountValue}>KSh {ticketDetails.amount}</Text>
+              <Text style={styles.amountValue}>
+                KES {ticketDetails.totalamount}
+              </Text>
             </View>
           </View>
         </Animated.View>

@@ -12,14 +12,18 @@ import Animated, {
 } from "react-native-reanimated";
 import { colors, commonStyles } from "../styles/commonStyles";
 import { Ionicons } from "@expo/vector-icons";
+import axios from "axios";
 
 export default function PaymentStatusScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { amount, ticketNumber, phoneNumber } = route.params || {};
+  const { amount, ticketNumber, phoneNumber, CheckoutRequestID } =
+    route.params || {};
 
   const [status, setStatus] = useState("loading"); // 'loading' | 'success' | 'failed'
   const [transactionId, setTransactionId] = useState("");
+
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const loadingRotation = useSharedValue(0);
   const contentOpacity = useSharedValue(0);
@@ -42,10 +46,19 @@ export default function PaymentStatusScreen() {
   const simulatePaymentProcess = async () => {
     try {
       // Simulate waiting for M-Pesa STK push response
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      // await new Promise((resolve) => setTimeout(resolve, 3000));
 
-      // 80% chance success
-      const isSuccess = Math.random() > 0.2;
+      const response = await axios.post(
+        "https://waterfront.medicisecure.com/stkresponse-query.php",
+        { CheckoutRequestID }
+      );
+
+      if (response?.data?.status == 200) {
+        setIsSuccess(true);
+      } else {
+        setIsSuccess(false);
+        setStatus("failed");
+      }
 
       if (isSuccess) {
         setStatus("success");
