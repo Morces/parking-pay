@@ -43,6 +43,8 @@ export default function TicketScreen() {
       console.log("Ticket Data", response.data);
 
       if (response.data.entrytime) {
+        console.log("Entry time from API:", response.data.entrytime);
+        console.log("Entry time type:", typeof response.data.entrytime);
         const duration = calculateDuration(
           response?.data?.entrytime?.toString()
         );

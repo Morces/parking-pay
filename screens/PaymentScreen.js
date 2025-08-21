@@ -95,27 +95,30 @@ export default function PaymentScreen() {
     setIsProcessing(true);
 
     try {
-      const response = await axios.post(
-        "https://waterfront.medicisecure.com/stkpush.php",
-        {
-          phone: phoneNumber,
-          amount: 1,
-          ticketno: ticketNumber,
-        }
-      );
-
-      console.log("Payment response:", response);
-
-      setCheckoutRequestID(response.data.CheckoutRequestID);
-
-      if (response?.data?.status == 200) {
+      // const response = await axios.post(
+      //   "https://waterfront.medicisecure.com/stkpush.php",
+      //   {
+      //     phone: phoneNumber,
+      //     amount: 1,
+      //     ticketno: ticketNumber,
+      //   }
+      // );
         navigation.navigate("PaymentStatus", {
           amount,
           ticketNumber,
           phoneNumber: phoneNumber,
-          CheckoutRequestID: CheckoutRequestID,
+          // CheckoutRequestID: CheckoutRequestID,
         });
-      }
+      // console.log("Payment response:", response);
+      // setCheckoutRequestID(response.data.CheckoutRequestID);
+      // if (response?.data?.status == 200) {
+      //   navigation.navigate("PaymentStatus", {
+      //     amount,
+      //     ticketNumber,
+      //     phoneNumber: phoneNumber,
+      //     CheckoutRequestID: CheckoutRequestID,
+      //   });
+      // }
     } catch (error) {
       console.error("Payment initiation error:", error);
       Alert.alert("Error", "Failed to initiate payment. Please try again.");

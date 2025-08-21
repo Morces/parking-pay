@@ -23,7 +23,7 @@ export default function PaymentStatusScreen() {
   const [status, setStatus] = useState("loading"); // 'loading' | 'success' | 'failed'
   const [transactionId, setTransactionId] = useState("");
 
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(true);
 
   const loadingRotation = useSharedValue(0);
   const contentOpacity = useSharedValue(0);
@@ -48,17 +48,17 @@ export default function PaymentStatusScreen() {
       // Simulate waiting for M-Pesa STK push response
       // await new Promise((resolve) => setTimeout(resolve, 3000));
 
-      const response = await axios.post(
-        "https://waterfront.medicisecure.com/stkresponse-query.php",
-        { CheckoutRequestID }
-      );
+      // const response = await axios.post(
+      //   "https://waterfront.medicisecure.com/stkresponse-query.php",
+      //   { CheckoutRequestID }
+      // );
 
-      if (response?.data?.status == 200) {
-        setIsSuccess(true);
-      } else {
-        setIsSuccess(false);
-        setStatus("failed");
-      }
+      // if (response?.data?.status == 200) {
+      //   setIsSuccess(true);
+      // } else {
+      //   setIsSuccess(false);
+      //   setStatus("failed");
+      // }
 
       if (isSuccess) {
         setStatus("success");

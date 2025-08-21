@@ -1,6 +1,15 @@
 function calculateDuration(entryTimeStr) {
+  console.log("Input entry time string:", entryTimeStr);
+
   // Parse entry time
   const entryTime = new Date(entryTimeStr);
+  console.log("Parsed entry time:", entryTime);
+
+  // Check if entry time is valid
+  if (isNaN(entryTime.getTime())) {
+    console.error("Invalid date:", entryTimeStr);
+    return "Invalid time";
+  }
 
   // Current time
   const now = new Date();
